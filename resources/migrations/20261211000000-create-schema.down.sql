@@ -1,0 +1,11 @@
+DROP TABLE IF EXISTS preferences;
+--;;
+DROP TABLE IF EXISTS image_metadata;
+--;;
+DROP TABLE IF EXISTS keyword_parents;
+--;;
+DROP TABLE IF EXISTS keywords;
+--;;
+DROP TABLE IF EXISTS image_keywords;
+--;;
+DROP TABLE IF EXISTS images;
