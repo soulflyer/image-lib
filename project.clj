@@ -1,4 +1,4 @@
-(defproject image-lib "0.2.6"
+(defproject image-lib "0.3.0"
   :description "A collection of functions to retrieve data about images and keywords from a SQLite database"
   :url "http://github.com/soulflyer/image-lib"
   :license {:name "Eclipse Public License"
