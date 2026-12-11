@@ -7,7 +7,10 @@
 (defn database
   [f]
   (database/connect)
-  (f))
+  (try
+    (f)
+    (finally
+      (database/disconnect!))))
 
 
 (defn seed-preferences

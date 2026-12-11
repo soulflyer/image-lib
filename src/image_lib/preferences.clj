@@ -1,18 +1,21 @@
 (ns image-lib.preferences
-  (:require [monger.collection :as mc]
-            [monger.operators :refer [$set]]))
+  (:require [image-lib.db :as d]))
 
 (defn preference
   "return the value of the preference from the db"
-  [db preferences-collection pref]
-  (:path (first (mc/find-maps db preferences-collection {:_id pref}))))
+  [db _ pref]
+  (:path (d/query-one db "select path from preferences where name = ?" [pref])))
 
 (defn preferences
   "return all the preferences"
-  [db preferences-collection]
-  (mc/find-maps db preferences-collection))
+  [db _]
+  (mapv (fn [row] {:_id (:name row) :path (:path row)})
+        (d/query db "select name, path from preferences order by rowid" [])))
 
 (defn preference!
   "set the value of preference in the db"
-  [db preferences-collection pref value]
-  (mc/update db preferences-collection {:_id pref} {$set {:path value}} {:upsert true}))
+  [db _ pref value]
+  (d/execute! db
+              "insert into preferences (name, path) values (?, ?)
+               on conflict (name) do update set path = excluded.path"
+              [pref value]))

@@ -21,20 +21,20 @@
 (deftest find-images
   []
   (expect
-    {:_id "1"}
+    {:_id "19830115-Test-ProjectDIW_001"}
     (in (first (sut/find-images (db/connection) db/images "Keywords" "Kathryn")))))
 
 
 (deftest find-images-containing
   []
-  (expect {:_id "1"}
+  (expect {:_id "19830115-Test-ProjectDIW_001"}
     (in (first
           (sut/find-images-containing (db/connection) db/images "Keywords" "Kat")))))
 
 
 (deftest find-all-images
   []
-  (expect {:_id "2"}
+  (expect {:_id "19811018-Test-ProjectDIW_002"}
     (in
       (last
         (sort-by :Rating

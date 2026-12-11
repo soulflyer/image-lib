@@ -6,8 +6,7 @@
             [image-lib.images :as images]
             [image-lib.keywords :as keywords]
             [image-lib.utils.database :as db]
-            [image-lib.utils.fixtures :as fixtures]
-            [monger.core :as mg]))
+            [image-lib.utils.fixtures :as fixtures]))
 
 
 (use-fixtures :each fixtures/database fixtures/seed-images fixtures/seed-keywords)
