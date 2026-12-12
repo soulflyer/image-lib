@@ -177,12 +177,12 @@ Creates and upgrades the SQLite schema with Migratus.
 
 ### image-lib.write
 
-Writes the named image fields.
+Writes the only fields that may change after import: rating, title and caption.
+Imported metadata is read-only.
 
   * **write-rating** Write the rating
   * **write-title** Write the title (`object_name`)
   * **write-caption** Write the caption
-  * **write-to-photo** Write a rating, title, caption, or imported metadata field
 
 ### image-lib.core
 
@@ -220,7 +220,7 @@ To add to a clojure project, add this to the ns defn
 
 and this to the project.clj file:
 
-    [image-lib "0.3.1"]
+    [image-lib "0.4.0"]
     
 ## Soulflyer projects using image-lib
 
@@ -269,6 +269,9 @@ GUI app for browsing photos and editing their metadata.
 0.3.0 Ported from MongoDB to SQLite behind the same public API.
 
 0.3.1 Added all-images and keyword-index.
+
+0.4.0 Removed write-to-photo. Only rating, title and caption can be written;
+imported metadata is read-only.
 
 ## License
 
