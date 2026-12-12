@@ -23,6 +23,20 @@
     (sut/keyword-path (database/connection) database/keywords "Iain")))
 
 
+(deftest keyword-index
+  (let [index (sut/keyword-index (database/connection) database/keywords)]
+    (expect
+      {:_id "people" :sample nil
+       :sub ["Kathryn" "Rachael" "me"]}
+      (get index "people"))
+    (expect
+      ["Iain"]
+      (:sub (get index "me")))
+    (expect
+      []
+      (:sub (get index "colour")))))
+
+
 (deftest parents
   (expect
     "me"

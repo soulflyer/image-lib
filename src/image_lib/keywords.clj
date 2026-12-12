@@ -127,3 +127,21 @@
 (defn all-sub-keywords
   [db _]
   (set (map :child (d/query db "select child from keyword_parents" []))))
+
+(defn keyword-index
+  "Returns a map of keyword name to a keyword map with :_id, :sample and :sub.
+
+  :sub is a vector of the direct children of the keyword, in the same shape
+  as the maps returned by find-keyword."
+  [db _]
+  (let [keywords (d/query db "select name, sample from keywords order by rowid" [])
+        edges    (d/query db "select parent, child from keyword_parents order by rowid" [])
+        children (reduce (fn [m {:keys [parent child]}]
+                           (update m parent (fnil conj []) child))
+                         {} edges)]
+    (into {}
+          (map (fn [{:keys [name sample]}]
+                 [name {:_id    name
+                        :sample sample
+                        :sub    (get children name [])}])
+               keywords))))

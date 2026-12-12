@@ -18,6 +18,21 @@
     (helper/image-paths (sut/images (db/connection) db/images "1958" "10" "12-Test-Project"))))
 
 
+(deftest all-images
+  []
+  (let [images (sut/all-images (db/connection) db/images)]
+    (expect 4 (count images))
+    (expect
+      #{"19830115-Test-ProjectDIW_001"
+        "19811018-Test-ProjectDIW_002"
+        "19581012-Test-ProjectDIW_001"
+        "19581012-Test-ProjectDIW_002"}
+      (set (map :_id images)))
+    (expect
+      ["Kathryn" "color"]
+      (:Keywords (first images)))))
+
+
 (deftest find-images
   []
   (expect

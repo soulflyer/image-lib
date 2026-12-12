@@ -69,6 +69,11 @@
 (defn- rows->images [db rows]
   (attach-details db (mapv row->image rows)))
 
+(defn all-images
+  "Returns every image, with its keywords and imported metadata."
+  [db _]
+  (rows->images db (d/query db "select * from images order by rowid" [])))
+
 (defn images
   "Returns all the images from a given year month project"
   ([db _ year]
