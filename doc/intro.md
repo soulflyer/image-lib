@@ -1,17 +1,35 @@
 # Introduction
 
-image-lib is a Clojure library designed to retrieve data about images and keywords from a mongo database.
+image-lib is a Clojure library designed to retrieve data about images and
+keywords from a SQLite database.
 
 ## Usage
 
-This is a library for inclusion in other projects. It can be run alone, using the cofig.clj file to set up connections to the database. However it is easier to use from within another project. Checkout http://github.com/soulflyer/image-search for an easy introduction. This contains both a standalone commandline utility and a repl based search. It also has some handy useage information.
+This is a library for inclusion in other projects. Check out
+http://github.com/soulflyer/image-search for an introduction; that project
+contains both a standalone command-line utility and a REPL-based search.
 
 ## Getting started
 
-Make sure the options are all set to the correct database and file paths. Each function can take parameters to specify these, but that will be a whole lot of extra typing you don't really want to have to do. Options are mostly set in the preferences collection of the database. The database and tables are specified in core.clj and it is probably easiest just to use the values there. They are reasonably sensible.
+Functions that access the database take a `next.jdbc` connectable as their first
+argument: either a `DataSource` or an open `Connection`. The caller creates the
+connectable. `photo-api` opens a `DataSource` for the file in `:database-path`;
+`image-search` opens the same file read-only.
 
-- database:               photos
-- keyword collection:     keywords
-- images collection:      images
-- preferences collection: preferences
+The database defaults to `~/Pictures/photos.db`. Create or upgrade it with:
 
+    lein run -m image-lib.migrate
+
+The second argument of most functions is kept for compatibility with older
+callers and is ignored.
+
+The schema lives in `resources/migrations`:
+
+- `images`
+- `image_keywords`
+- `keywords`
+- `keyword_parents`
+- `image_metadata`
+- `preferences`
+
+The preferences table holds the image directory and viewer paths.

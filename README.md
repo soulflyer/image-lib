@@ -1,19 +1,37 @@
 # image-lib
 
-A Clojure library designed to retrieve data about images and keywords from a mongo database.
+A Clojure library designed to retrieve data about images and keywords from a SQLite database.
 
 ## Usage
 
-This is a library for inclusion in other projects. It can be run alone, using the cofig.clj file to set up connections to the database. However it is easier to use from within another project. Checkout http://github.com/soulflyer/image-search for an easy introduction. This contains both a standalone commandline utility and a repl based search. It also has some handy useage information.
+This is a library for inclusion in other projects. Check out
+http://github.com/soulflyer/image-search for an introduction; that project
+contains both a standalone command-line utility and a REPL-based search.
 
 ## Getting started
 
-Make sure the options are all set to the correct database and file paths. Each function can take parameters to specify these, but that will be a whole lot of extra typing you don't really want to have to do. Options are mostly set in the preferences collection of the database. The database and tables are specified in core.clj and it is probably easiest just to use the values there. They are reasonably sensible.
+Functions that access the database take a `next.jdbc` connectable as their first
+argument: either a `DataSource` or an open `Connection`. The caller creates the
+connectable. `photo-api` opens a `DataSource` for the file in `:database-path`;
+`image-search` opens the same file read-only.
 
-- database:               photos
-- keyword collection:     keywords
-- images collection:      images
-- preferences collection: preferences
+The database defaults to `~/Pictures/photos.db`. Create or upgrade it with:
+
+    lein run -m image-lib.migrate
+
+The second argument of most functions is kept for compatibility with older
+callers and is ignored.
+
+The schema lives in `resources/migrations`:
+
+- `images`
+- `image_keywords`
+- `keywords`
+- `keyword_parents`
+- `image_metadata`
+- `preferences`
+
+The preferences table holds the image directory and viewer paths.
 
 ## Namespaces
 
@@ -21,7 +39,8 @@ Image-lib is now in several different namespaces.
 
 ### image-lib.config
 
-This is the database setup stuff, including the names of the tables used and a connection to the database. 
+Legacy database and table names. They are kept so existing callers can keep
+passing them to image-lib functions; the SQLite implementation ignores them.
 
 ### image-lib.helper
 
@@ -43,7 +62,7 @@ This contains various useful functions for manipulating records returned from th
 
   * **version-name** Cuts the extension off the end of a string
 
-### image-lib.file-helper
+### image-lib.file
 
 This contains various functions for accessing files in the local file system.
 
@@ -61,13 +80,15 @@ This contains various functions for accessing files in the local file system.
 
 ### image-lib.images
 
+  * **all-images** Returns every image with its keywords and metadata
+
   * **all-image-paths** Returns the path of every image in the database
   
   * **find-image** returns an image given its id
   
-  * **find-images** Searches database collection for entries where the given field matches the given value
+  * **find-images** Searches the images table for entries where the given field matches the given value
   
-  * **find-images-containing** Searches database collection for entries where the given field contains the given value
+  * **find-images-containing** Searches the images table for entries where the given field contains the given value
   
   * **open-images** open the given images in an external viewer
 
@@ -90,6 +111,8 @@ Contains functions for manipulating the table of keywords.
   * **find-parents** given a keyword, returns a list of the parents
   
   * **find-sub-keywords** given a keyword entry returns a list of all the sub keywords
+  
+  * **keyword-index** returns a name to keyword map index of the whole tree
   
   * **move-keyword** Move a keyword from one parent to another
   
@@ -137,6 +160,30 @@ Contains functions for building queries to search the database for images.
    
   * **or** Not documented.
 
+### image-lib.db
+
+Small `next.jdbc` helpers shared by the other namespaces.
+
+  * **execute!** Run an insert/update/delete
+  * **parse-rating** Parse a rating from a number or a string
+  * **query** Run a query and return a vector of maps
+  * **query-one** Run a query and return the first row
+
+### image-lib.migrate
+
+Creates and upgrades the SQLite schema with Migratus.
+
+    lein run -m image-lib.migrate [path]
+
+### image-lib.write
+
+Writes the named image fields.
+
+  * **write-rating** Write the rating
+  * **write-title** Write the title (`object_name`)
+  * **write-caption** Write the caption
+  * **write-to-photo** Write a rating, title, caption, or imported metadata field
+
 ### image-lib.core
 
 Contains the more complex functions used for manipulating the database. This section is likely to be changed.
@@ -145,7 +192,7 @@ Contains the more complex functions used for manipulating the database. This sec
 
     (missing-keywords)
     
-Returns a list of all the keywords found in the pictures collection that are not in the keywords collection.
+Returns the keywords used by images that are not in the keywords table.
 
 ##### add-missing-keywords
 
@@ -157,13 +204,13 @@ Adds the keywords found by missing-keywords to the db under the keyword "orphane
 
     (orphaned-keywords)
     
-Returns a list of all the keywords found in the pictures collection that don't appear as sub-keywords of any other keyword.
+Returns the keywords that are not a child of any other keyword.
 
 ##### add-orphaned-keywords
 
     (add-orphaned-keywords)
 
-Adds the keywords found by missing-keywords to the db under the keyword "orphaned keywords"
+Adds the keywords found by orphaned-keywords to the db under the keyword "orphaned keywords"
 
 ## Use as a library
 
@@ -173,7 +220,7 @@ To add to a clojure project, add this to the ns defn
 
 and this to the project.clj file:
 
-    [image-lib "0.2.2-SNAPSHOT"]
+    [image-lib "0.3.1"]
     
 ## Soulflyer projects using image-lib
 
@@ -205,7 +252,7 @@ GUI app for browsing photos and editing their metadata.
 
 0.1.0-SNAPSHOT Initial version.
 
-0.1.1-SNAPSHOT Functions now take a database rather than a string so every call doesn't have to re-establish a connection to mongo
+0.1.1-SNAPSHOT Functions now take a database rather than a string so every call doesn't have to re-establish a connection
 
 0.1.2-SNAPSHOT
 
@@ -218,6 +265,10 @@ GUI app for browsing photos and editing their metadata.
 0.2.5
 
 0.2.6 Fixed missing-files
+
+0.3.0 Ported from MongoDB to SQLite behind the same public API.
+
+0.3.1 Added all-images and keyword-index.
 
 ## License
 
