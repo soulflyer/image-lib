@@ -13,7 +13,9 @@
 (def images "images")
 (def keywords "keywords")
 (def preferences "preferences")
-(def tables [images keywords preferences])
+(def keywording_sets "keywording_sets")
+(def keywording_set_keywords "keywording_set_keywords")
+(def tables [images keywords preferences keywording_sets keywording_set_keywords])
 
 (def ^:private state (atom nil))
 
@@ -64,9 +66,11 @@
   {images      ["delete from image_metadata"
                 "delete from image_keywords"
                 "delete from images"]
-   keywords    ["delete from keyword_parents"
-                "delete from keywords"]
-   preferences ["delete from preferences"]})
+   keywords     ["delete from keyword_parents"
+                 "delete from keywords"]
+   preferences  ["delete from preferences"]
+   keywording_sets ["delete from keywording_set_keywords"
+                    "delete from keywording_sets"]})
 
 (defn empty-tables!
   ([]
